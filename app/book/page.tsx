@@ -1,0 +1,66 @@
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+
+async function createBooking(formData: FormData) {
+  "use server";
+  const courtId = Number(formData.get("courtId"));
+  const date = String(formData.get("date"));
+  const hour = Number(formData.get("hour"));
+  const customerName = String(formData.get("customerName") ?? "").trim();
+  const back = `/book?courtId=${courtId}&date=${encodeURIComponent(date)}&hour=${hour}`;
+
+  const startAt = new Date(`${date}T${String(hour).padStart(2, "0")}:00:00+07:00`);
+  const endAt = new Date(startAt.getTime() + 60 * 60 * 1000);
+  const court = Number.isInteger(courtId)
+    ? await prisma.court.findFirst({ where: { id: courtId, isActive: true } })
+    : null;
+
+  if (!court || !customerName || !Number.isInteger(hour) || hour < 9 || hour > 21 || !(startAt > new Date())) {
+    redirect(`${back}&error=invalid`);
+  }
+
+  const overlap = {
+    courtId,
+    status: "CONFIRMED",
+    startAt: { lt: endAt },
+    endAt: { gt: startAt },
+  };
+  if (await prisma.booking.findFirst({ where: overlap })) redirect(`${back}&error=taken`);
+
+  try {
+    await prisma.booking.create({ data: { courtId, customerName, startAt, endAt } });
+  } catch (e) {
+    // มีคนจองตัดหน้า ฐานข้อมูลจะไม่ยอมให้บันทึก
+    if (await prisma.booking.findFirst({ where: overlap })) redirect(`${back}&error=taken`);
+    throw e;
+  }
+
+  redirect(`/schedule?date=${date}`);
+}
+
+export default async function BookPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ courtId?: string; date?: string; hour?: string; error?: string }>;
+}) {
+  const { courtId, date, hour, error } = await searchParams;
+
+  return (
+    <main className="mx-auto max-w-md p-8">
+      <h1 className="text-2xl font-bold">ยืนยันการจอง</h1>
+      <p className="my-3">คอร์ตหมายเลข {courtId} วันที่ {date} เวลา {hour}:00 (1 ชั่วโมง)</p>
+      {error && (
+        <p className="mb-3 text-red-600">
+          {error === "taken" ? "ช่วงเวลานี้ถูกจองแล้ว" : "ข้อมูลไม่ถูกต้อง หรือเลยเวลาแล้ว"}
+        </p>
+      )}
+      <form action={createBooking} className="flex flex-col gap-3">
+        <input type="hidden" name="courtId" value={courtId ?? ""} />
+        <input type="hidden" name="date" value={date ?? ""} />
+        <input type="hidden" name="hour" value={hour ?? ""} />
+        <input name="customerName" required placeholder="ชื่อผู้จอง" className="rounded border p-2" />
+        <button className="rounded bg-green-600 p-2 text-white">จองเลย</button>
+      </form>
+    </main>
+  );
+}
