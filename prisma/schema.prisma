@@ -23,9 +23,28 @@ model Booking {
   id           Int      @id @default(autoincrement())
   courtId      Int
   court        Court    @relation(fields: [courtId], references: [id])
+  userId       Int?
+  user         User?    @relation(fields: [userId], references: [id])
   customerName String
   startAt      DateTime @db.Timestamptz(3)
   endAt        DateTime @db.Timestamptz(3)
   status       String   @default("CONFIRMED")
   createdAt    DateTime @default(now())
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         String    @default("CUSTOMER")
+  sessions     Session[]
+  bookings     Booking[]
+}
+
+model Session {
+  id        String   @id
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
 }

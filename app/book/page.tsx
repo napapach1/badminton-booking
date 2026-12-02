@@ -1,12 +1,15 @@
 import { redirect } from "next/navigation";
+import { getUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 async function createBooking(formData: FormData) {
   "use server";
+  const user = await getUser();
+  if (!user) redirect("/login");
+
   const courtId = Number(formData.get("courtId"));
   const date = String(formData.get("date"));
   const hour = Number(formData.get("hour"));
-  const customerName = String(formData.get("customerName") ?? "").trim();
   const back = `/book?courtId=${courtId}&date=${encodeURIComponent(date)}&hour=${hour}`;
 
   const startAt = new Date(`${date}T${String(hour).padStart(2, "0")}:00:00+07:00`);
@@ -15,7 +18,7 @@ async function createBooking(formData: FormData) {
     ? await prisma.court.findFirst({ where: { id: courtId, isActive: true } })
     : null;
 
-  if (!court || !customerName || !Number.isInteger(hour) || hour < 9 || hour > 21 || !(startAt > new Date())) {
+  if (!court || !Number.isInteger(hour) || hour < 9 || hour > 21 || !(startAt > new Date())) {
     redirect(`${back}&error=invalid`);
   }
 
@@ -28,14 +31,16 @@ async function createBooking(formData: FormData) {
   if (await prisma.booking.findFirst({ where: overlap })) redirect(`${back}&error=taken`);
 
   try {
-    await prisma.booking.create({ data: { courtId, customerName, startAt, endAt } });
+    await prisma.booking.create({
+      data: { courtId, userId: user.id, customerName: user.name, startAt, endAt },
+    });
   } catch (e) {
     // มีคนจองตัดหน้า ฐานข้อมูลจะไม่ยอมให้บันทึก
     if (await prisma.booking.findFirst({ where: overlap })) redirect(`${back}&error=taken`);
     throw e;
   }
 
-  redirect(`/schedule?date=${date}`);
+  redirect("/account");
 }
 
 export default async function BookPage({
@@ -43,12 +48,16 @@ export default async function BookPage({
 }: {
   searchParams: Promise<{ courtId?: string; date?: string; hour?: string; error?: string }>;
 }) {
+  const user = await getUser();
+  if (!user) redirect("/login");
+
   const { courtId, date, hour, error } = await searchParams;
 
   return (
     <main className="mx-auto max-w-md p-8">
       <h1 className="text-2xl font-bold">ยืนยันการจอง</h1>
       <p className="my-3">คอร์ตหมายเลข {courtId} วันที่ {date} เวลา {hour}:00 (1 ชั่วโมง)</p>
+      <p className="mb-3">ผู้จอง: {user.name}</p>
       {error && (
         <p className="mb-3 text-red-600">
           {error === "taken" ? "ช่วงเวลานี้ถูกจองแล้ว" : "ข้อมูลไม่ถูกต้อง หรือเลยเวลาแล้ว"}
@@ -58,8 +67,7 @@ export default async function BookPage({
         <input type="hidden" name="courtId" value={courtId ?? ""} />
         <input type="hidden" name="date" value={date ?? ""} />
         <input type="hidden" name="hour" value={hour ?? ""} />
-        <input name="customerName" required placeholder="ชื่อผู้จอง" className="rounded border p-2" />
-        <button className="rounded bg-green-600 p-2 text-white">จองเลย</button>
+        <button className="rounded bg-green-600 p-2 text-white">ยืนยันการจอง</button>
       </form>
     </main>
   );
