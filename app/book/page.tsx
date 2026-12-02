@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import Image from "next/image";
 
 async function createBooking(formData: FormData) {
   "use server";
@@ -35,7 +36,6 @@ async function createBooking(formData: FormData) {
       data: { courtId, userId: user.id, customerName: user.name, startAt, endAt },
     });
   } catch (e) {
-    // มีคนจองตัดหน้า ฐานข้อมูลจะไม่ยอมให้บันทึก
     if (await prisma.booking.findFirst({ where: overlap })) redirect(`${back}&error=taken`);
     throw e;
   }
@@ -52,23 +52,40 @@ export default async function BookPage({
   if (!user) redirect("/login");
 
   const { courtId, date, hour, error } = await searchParams;
+  const court = await prisma.court.findUnique({ where: { id: Number(courtId) || 0 } });
 
   return (
-    <main className="mx-auto max-w-md p-8">
-      <h1 className="text-2xl font-bold">ยืนยันการจอง</h1>
-      <p className="my-3">คอร์ตหมายเลข {courtId} วันที่ {date} เวลา {hour}:00 (1 ชั่วโมง)</p>
-      <p className="mb-3">ผู้จอง: {user.name}</p>
-      {error && (
-        <p className="mb-3 text-red-600">
-          {error === "taken" ? "ช่วงเวลานี้ถูกจองแล้ว" : "ข้อมูลไม่ถูกต้อง หรือเลยเวลาแล้ว"}
-        </p>
-      )}
-      <form action={createBooking} className="flex flex-col gap-3">
-        <input type="hidden" name="courtId" value={courtId ?? ""} />
-        <input type="hidden" name="date" value={date ?? ""} />
-        <input type="hidden" name="hour" value={hour ?? ""} />
-        <button className="rounded bg-green-600 p-2 text-white">ยืนยันการจอง</button>
-      </form>
+            <main className="mx-auto w-full max-w-4xl px-6 py-6">
+      <Image
+        src="/court.jpg"
+        alt="สนามแบดมินตัน"
+        width={1920}
+        height={1080}
+        sizes="95vw"
+        priority
+        className="h-[40vh] w-full rounded-2xl object-cover"
+      />
+
+      <div className="mx-auto max-w-sm py-8">
+        <h1 className="title">ยืนยันการจอง</h1>
+        <div className="mb-6 space-y-1 border-y border-zinc-100 py-4 text-sm">
+          <p>สนาม: {court?.name}</p>
+          <p>วันที่: {date}</p>
+          <p>เวลา: {hour}:00 (1 ชั่วโมง)</p>
+          <p>ผู้จอง: {user.name}</p>
+        </div>
+        {error && (
+          <p className="error">
+            {error === "taken" ? "ช่วงเวลานี้ถูกจองแล้ว" : "ข้อมูลไม่ถูกต้อง หรือเลยเวลาแล้ว"}
+          </p>
+        )}
+        <form action={createBooking}>
+          <input type="hidden" name="courtId" value={courtId ?? ""} />
+          <input type="hidden" name="date" value={date ?? ""} />
+          <input type="hidden" name="hour" value={hour ?? ""} />
+          <button className="btn w-full">ยืนยันการจอง</button>
+        </form>
+      </div>
     </main>
   );
 }

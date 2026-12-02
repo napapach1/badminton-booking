@@ -26,16 +26,18 @@ export default async function RegisterPage({
 }) {
   const { error } = await searchParams;
   return (
-    <main className="mx-auto max-w-md p8 p-8">
-      <h1 className="mb-4 text-2xl font-bold">สมัครสมาชิก</h1>
-      {error && <p className="mb-3 text-red-600">ข้อมูลไม่ถูกต้อง หรืออีเมลนี้ถูกใช้แล้ว</p>}
+    <main className="page">
+      <h1 className="title">สมัครสมาชิก</h1>
+      {error && <p className="error">ข้อมูลไม่ถูกต้อง หรืออีเมลนี้ถูกใช้แล้ว</p>}
       <form action={register} className="flex flex-col gap-3">
-        <input name="name" required placeholder="ชื่อ" className="rounded border p-2" />
-        <input name="email" type="email" required placeholder="อีเมล" className="rounded border p-2" />
-        <input name="password" type="password" required minLength={8} placeholder="รหัสผ่าน (8 ตัวขึ้นไป)" className="rounded border p-2" />
-        <button className="rounded bg-green-600 p-2 text-white">สมัคร</button>
+        <input name="name" required placeholder="ชื่อ" className="field" />
+        <input name="email" type="email" required placeholder="อีเมล" className="field" />
+        <input name="password" type="password" required minLength={8} placeholder="รหัสผ่าน (8 ตัวขึ้นไป)" className="field" />
+        <button className="btn">สมัคร</button>
       </form>
-      <Link href="/login" className="mt-4 block underline">มีบัญชีแล้ว? ล็อกอิน</Link>
+      <Link href="/login" className="mt-6 block text-sm text-zinc-500 hover:text-zinc-900">
+        มีบัญชีแล้ว? ล็อกอิน
+      </Link>
     </main>
   );
 }

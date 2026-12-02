@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { destroySession, getUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import LogoutButton from "./LogoutButton";
 
 const limit = () => new Date(Date.now() + 2 * 60 * 60 * 1000);
 
@@ -16,7 +17,6 @@ async function cancelBooking(formData: FormData) {
   const user = await getUser();
   if (!user) redirect("/login");
 
-  // ยกเลิกได้เฉพาะของตัวเอง และล่วงหน้าเกิน 2 ชั่วโมง
   await prisma.booking.updateMany({
     where: {
       id: Number(formData.get("id")),
@@ -45,31 +45,32 @@ export default async function AccountPage() {
   });
 
   return (
-    <main className="mx-auto max-w-md p-8">
-      <h1 className="text-2xl font-bold">สวัสดี {user.name}</h1>
-      <Link href="/schedule" className="my-3 block underline">จองสนาม</Link>
+    <main className="page">
+      <h1 className="title">สวัสดี {user.name}</h1>
+      <Link href="/schedule" className="btn inline-block">จองสนาม</Link>
 
-      <h2 className="mb-2 font-semibold">การจองของฉัน</h2>
-      {bookings.length === 0 && <p>ยังไม่มีการจอง</p>}
+      <h2 className="mt-10 mb-2 text-sm text-zinc-400">การจองของฉัน</h2>
+      {bookings.length === 0 && <p className="text-sm">ยังไม่มีการจอง</p>}
       {bookings.map((b) => (
-        <div key={b.id} className="mb-3 rounded border p-3">
-          <p>{b.court.name}: {format.format(b.startAt)}</p>
+        <div key={b.id} className="flex items-center justify-between gap-3 border-b border-zinc-100 py-4 text-sm">
+          <div>
+            <p className="font-medium">{b.court.name}</p>
+            <p className="text-zinc-500">{format.format(b.startAt)}</p>
+          </div>
           {b.status === "CANCELLED" ? (
-            <p className="text-red-600">ยกเลิกแล้ว</p>
+            <span className="text-zinc-400">ยกเลิกแล้ว</span>
           ) : b.startAt > limit() ? (
             <form action={cancelBooking}>
               <input type="hidden" name="id" value={b.id} />
-              <button className="text-red-600 underline">ยกเลิกการจอง</button>
+              <button className="text-red-600 hover:underline">ยกเลิก</button>
             </form>
           ) : (
-            <p className="text-gray-500">เลยกำหนดยกเลิกแล้ว</p>
+            <span className="text-zinc-400">เลยกำหนดยกเลิก</span>
           )}
         </div>
       ))}
 
-      <form action={logout}>
-        <button className="mt-4 rounded border px-4 py-2">ออกจากระบบ</button>
-      </form>
+            <LogoutButton action={logout} />
     </main>
   );
 }

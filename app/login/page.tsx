@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { checkPassword, createSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import LoginButton from "./LoginButton";
 
 async function login(formData: FormData) {
   "use server";
@@ -21,15 +22,17 @@ export default async function LoginPage({
 }) {
   const { error } = await searchParams;
   return (
-    <main className="mx-auto max-w-md p-8">
-      <h1 className="mb-4 text-2xl font-bold">ล็อกอิน</h1>
-      {error && <p className="mb-3 text-red-600">อีเมลหรือรหัสผ่านไม่ถูกต้อง</p>}
+    <main className="page">
+      <h1 className="title">ล็อกอิน</h1>
+      {error && <p className="error">อีเมลหรือรหัสผ่านไม่ถูกต้อง</p>}
       <form action={login} className="flex flex-col gap-3">
-        <input name="email" type="email" required placeholder="อีเมล" className="rounded border p-2" />
-        <input name="password" type="password" required placeholder="รหัสผ่าน" className="rounded border p-2" />
-        <button className="rounded bg-green-600 p-2 text-white">ล็อกอิน</button>
+        <input name="email" type="email" required placeholder="อีเมล" className="field" />
+        <input name="password" type="password" required placeholder="รหัสผ่าน" className="field" />
+                <LoginButton />
       </form>
-      <Link href="/register" className="mt-4 block underline">ยังไม่มีบัญชี? สมัครสมาชิก</Link>
+      <Link href="/register" className="mt-6 block text-sm text-zinc-500 hover:text-zinc-900">
+        ยังไม่มีบัญชี? สมัครสมาชิก
+      </Link>
     </main>
   );
 }
