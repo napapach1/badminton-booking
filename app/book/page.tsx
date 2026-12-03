@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import Image from "next/image";
+import { courtImage } from "@/lib/court-image";
 
 async function createBooking(formData: FormData) {
   "use server";
@@ -55,15 +55,11 @@ export default async function BookPage({
   const court = await prisma.court.findUnique({ where: { id: Number(courtId) || 0 } });
 
   return (
-            <main className="mx-auto w-full max-w-4xl px-6 py-6">
-      <Image
-        src="/court.jpg"
+    <main className="mx-auto w-full max-w-4xl px-6 py-6">
+      <img
+        src={courtImage(court?.id)}
         alt="สนามแบดมินตัน"
-        width={1920}
-        height={1080}
-        sizes="95vw"
-        priority
-        className="h-[40vh] w-full rounded-2xl object-cover"
+        className="h-[70vh] w-full rounded-2xl object-cover"
       />
 
       <div className="mx-auto max-w-sm py-8">

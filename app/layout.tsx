@@ -22,6 +22,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/" className="font-semibold tracking-tight">SmashCourt</Link>
             <div className="flex gap-6 text-sm text-zinc-500">
               <Link href="/schedule" className="hover:text-zinc-900">ตารางสนาม</Link>
+                            {user?.role === "ADMIN" && (
+                <Link href="/admin" className="hover:text-zinc-900">แอดมิน</Link>
+              )}
               <Link href={user ? "/account" : "/login"} className="hover:text-zinc-900">
                 {user ? "การจองของฉัน" : "ล็อกอิน"}
               </Link>

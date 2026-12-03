@@ -1,0 +1,1 @@
+export const courtImage = (id?: number) => `/court-image/${id}?v=${Date.now()}`;

@@ -17,6 +17,7 @@ model Court {
   name     String    @unique
   isActive Boolean   @default(true)
   bookings Booking[]
+    image    CourtImage?
 }
 
 model Booking {
@@ -47,4 +48,11 @@ model Session {
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
+}
+
+model CourtImage {
+  courtId  Int    @id
+  court    Court  @relation(fields: [courtId], references: [id], onDelete: Cascade)
+  data     Bytes
+  mimeType String
 }
