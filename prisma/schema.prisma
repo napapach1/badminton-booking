@@ -31,6 +31,9 @@ model Booking {
   endAt        DateTime @db.Timestamptz(3)
   status       String   @default("CONFIRMED")
   createdAt    DateTime @default(now())
+    price         Int      @default(0)
+  paymentStatus String   @default("UNPAID")
+  payment       Payment?
 }
 
 model User {
@@ -55,4 +58,11 @@ model CourtImage {
   court    Court  @relation(fields: [courtId], references: [id], onDelete: Cascade)
   data     Bytes
   mimeType String
+}
+
+model Payment {
+  bookingId Int     @id
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  slip      Bytes
+  mimeType  String
 }

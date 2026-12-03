@@ -56,6 +56,17 @@ export default async function AccountPage() {
           <div>
             <p className="font-medium">{b.court.name}</p>
             <p className="text-zinc-500">{format.format(b.startAt)}</p>
+                        {b.status === "CONFIRMED" && b.price > 0 && (
+              b.paymentStatus === "PAID" ? (
+                <p className="text-green-600">ชำระแล้ว</p>
+              ) : b.paymentStatus === "PENDING" ? (
+                <p className="text-amber-600">รอตรวจสลิป</p>
+              ) : (
+                <Link href={`/pay/${b.id}`} className="underline">
+                  {b.paymentStatus === "REJECTED" ? "สลิปไม่ผ่าน ส่งใหม่" : "จ่ายเงิน"}
+                </Link>
+              )
+            )}
           </div>
           {b.status === "CANCELLED" ? (
             <span className="text-zinc-400">ยกเลิกแล้ว</span>

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { courtImage } from "@/lib/court-image";
+import { PRICE_PER_HOUR } from "@/lib/price";
 
 async function createBooking(formData: FormData) {
   "use server";
@@ -31,16 +32,18 @@ async function createBooking(formData: FormData) {
   };
   if (await prisma.booking.findFirst({ where: overlap })) redirect(`${back}&error=taken`);
 
+    let bookingId: number;
   try {
-    await prisma.booking.create({
-      data: { courtId, userId: user.id, customerName: user.name, startAt, endAt },
+    const booking = await prisma.booking.create({
+      data: { courtId, userId: user.id, customerName: user.name, startAt, endAt, price: PRICE_PER_HOUR },
     });
+    bookingId = booking.id;
   } catch (e) {
     if (await prisma.booking.findFirst({ where: overlap })) redirect(`${back}&error=taken`);
     throw e;
   }
 
-  redirect("/account");
+  redirect(`/pay/${bookingId}`);
 }
 
 export default async function BookPage({
@@ -69,6 +72,7 @@ export default async function BookPage({
           <p>วันที่: {date}</p>
           <p>เวลา: {hour}:00 (1 ชั่วโมง)</p>
           <p>ผู้จอง: {user.name}</p>
+                    <p>ราคา: {PRICE_PER_HOUR} บาท</p>
         </div>
         {error && (
           <p className="error">

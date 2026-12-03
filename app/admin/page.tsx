@@ -38,6 +38,7 @@ export default async function AdminPage({
   return (
     <main className="mx-auto max-w-4xl px-6 py-16">
       <h1 className="title">จัดการสนาม</h1>
+            <Link href="/admin/payments" className="btn mb-6 inline-block">ตรวจสลิป</Link>
             {saved && <Toast message="บันทึกเรียบร้อยแล้ว" />}
 
             <div className="grid gap-5 sm:grid-cols-2">
